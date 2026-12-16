@@ -476,29 +476,11 @@ private fun BytecodePatchContext.resolveCompose(): ComposeModel {
     val androidCanvas = androidCanvases.single("AndroidCanvas")
     val androidCanvasField = androidCanvas.fields.filter { !it.isStatic && it.type == "Landroid/graphics/Canvas;" }.single("AndroidCanvas.nativeCanvas")
 
-        val matchedIntState = MutableIntStateToStringFingerprint.matchSingle().originalClassDef
-    val intState = if (AccessFlags.INTERFACE.isSet(matchedIntState.accessFlags)) {
-        var impl: ClassDef? = null
-        classDefForEach { c ->
-            if (impl == null &&
-                c.type.startsWith("Landroidx/compose/runtime/") &&
-                !AccessFlags.INTERFACE.isSet(c.accessFlags) &&
-                matchedIntState.type in c.interfaces &&
-                c.methods.any { it.name == "<init>" }
-            ) {
-                impl = c
-            }
-        }
-        impl ?: throw PatchException("No implementation found for interface ${matchedIntState.type}")
-    } else {
-        matchedIntState
-    }
-   // val intStateBase = MutableIntStateToStringFingerprint.matchSingle().originalClassDef
-    // Nếu lớp gốc (j5) không có constructor do R8 tách lớp con, tìm lớp con kế thừa nó
+    val intStateBase = MutableIntStateToStringFingerprint.matchSingle().originalClassDef
     val intState = if (intStateBase.methods.any { it.name == "<init>" }) {
         intStateBase
     } else {
-        var subClass: ClassDef? = null
+        var subClass: com.android.tools.smali.dexlib2.iface.ClassDef? = null
         classDefForEach { classDef ->
             if (classDef.superclass == intStateBase.type && classDef.methods.any { it.name == "<init>" }) {
                 subClass = classDef
