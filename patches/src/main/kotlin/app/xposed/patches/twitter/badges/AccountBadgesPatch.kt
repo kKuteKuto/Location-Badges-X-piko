@@ -732,12 +732,11 @@ private fun BytecodePatchContext.writeBridge(compose: ComposeModel, badges: Badg
                     "F" -> "const/4 $reg, 0x0"
                     "D" -> "const-wide/16 $reg, 0x0"
                     "Z", "B", "S", "C" -> "const/4 $reg, 0x0"
-                    "Ljava/lang/Integer;", "Ljava/lang/Object;" -> "invoke-static { p0 }, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
-move-result-object $reg"
+                    "Ljava/lang/Integer;", "Ljava/lang/Object;" ->
+    "invoke-static { p0 }, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;\nmove-result-object $reg"
                     else -> "const/4 $reg, 0x0"
                 }
-            }.joinToString("
-")
+            }.joinToString("\n")
             val regList = (0..initTypes.size).joinToString(", ") { "v$it" }
             """
             new-instance v0, ${compose.intState}
