@@ -1,3 +1,10 @@
+## [1.1.2](https://github.com/kKuteKuto/Location-Badges-X-piko/compare/v1.1.1...v1.1.2) (2026-12-16)
+
+### 🐛 Bug Fixes
+
+* restore MutableIntStateToStringFingerprint ([28cb4da](https://github.com/kKuteKuto/Location-Badges-X-piko/commit/28cb4da0850c7ba0894a2bab98d9434aea4a264b))
+* support older Compose modifier constructors ([bdfb170](https://github.com/kKuteKuto/Location-Badges-X-piko/commit/bdfb170f219e715cc8e39db0d31be3ff9307566b))
+
 ## [1.1.1](https://github.com/kKuteKuto/Location-Badges-X-piko/compare/v1.1.0...v1.1.1) (2026-12-16)
 
 ### 🐛 Bug Fixes
