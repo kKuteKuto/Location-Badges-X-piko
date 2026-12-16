@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-16T20:44:08",
-  "description": "## [1.1.0](https://github.com/kKuteKuto/Location-Badges-X-piko/compare/v1.0.0...v1.1.0) (2026-12-16)\n\n### ✨ New Features\n\n* add empty explore page patch ([86036a7](https://github.com/kKuteKuto/Location-Badges-X-piko/commit/86036a7e056a77c66c1abb9e8de206bd10b9b4ac))",
-  "download_url": "https://github.com/kKuteKuto/Location-Badges-X-piko/releases/download/v1.1.0/patches-1.1.0.mpp",
+  "created_at": "2026-12-16T21:09:25",
+  "description": "## [1.1.1](https://github.com/kKuteKuto/Location-Badges-X-piko/compare/v1.1.0...v1.1.1) (2026-12-16)\n\n### 🐛 Bug Fixes\n\n* automatically make required fields and methods public ([3388fcf](https://github.com/kKuteKuto/Location-Badges-X-piko/commit/3388fcf80541e5c930b748fb6028eb6700294bf8))",
+  "download_url": "https://github.com/kKuteKuto/Location-Badges-X-piko/releases/download/v1.1.1/patches-1.1.1.mpp",
   "signature_download_url": "",
-  "version": "1.1.0"
+  "version": "1.1.1"
 }

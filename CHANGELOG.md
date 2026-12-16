@@ -1,3 +1,9 @@
+## [1.1.1](https://github.com/kKuteKuto/Location-Badges-X-piko/compare/v1.1.0...v1.1.1) (2026-12-16)
+
+### 🐛 Bug Fixes
+
+* automatically make required fields and methods public ([3388fcf](https://github.com/kKuteKuto/Location-Badges-X-piko/commit/3388fcf80541e5c930b748fb6028eb6700294bf8))
+
 ## [1.1.0](https://github.com/kKuteKuto/Location-Badges-X-piko/compare/v1.0.0...v1.1.0) (2026-12-16)
 
 ### ✨ New Features
