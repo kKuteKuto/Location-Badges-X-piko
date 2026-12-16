@@ -525,14 +525,14 @@ private fun BytecodePatchContext.resolveCompose(): ComposeModel {
 }
 
 private fun BytecodePatchContext.resolveBadges(): BadgeModel {
-    val item = AffiliateBadgeToStringFingerprint.matchSingle()
+    val item = AffiliateBadgeToStringFingerprint.matchAll().firstOrNull { match ->
+        val fields = runCatching { toStringFields(match.originalMethod) }.getOrNull()
+        fields != null && "contentDescription" in fields && "badgeImageUrl" in fields
+    } ?: AffiliateBadgeToStringFingerprint.matchAll().first()
     val itemType = item.originalClassDef.type
     val itemFields = toStringFields(item.originalMethod)
     val description = itemFields.field("Affiliate", "contentDescription", STRING)
     val url = itemFields.field("Affiliate", "badgeImageUrl", STRING)
-    val itemConstructor = item.originalClassDef.methods.filter {
-        it.name == "<init>" && it.types.size == 3 && it.types[0] == STRING && it.types[1] == STRING && it.types[2].startsWith("L")
-    }.single("Affiliate(contentDescription, badgeImageUrl, onClickOpenUrl)")
 
     val composable = Fingerprint(
         isStatic = true,
