@@ -37,4 +37,4 @@ val emptyExplorePagePatch =
             )
         }
     }
-//Release
+//Releases
