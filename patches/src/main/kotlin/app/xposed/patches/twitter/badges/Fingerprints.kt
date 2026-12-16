@@ -259,3 +259,10 @@ internal object ClickableModifierFingerprint : Fingerprint(
         }
     },
 )
+/** SnapshotMutableIntStateImpl.toString(): "MutableIntState(value=...)@..." */
+internal object MutableIntStateToStringFingerprint : Fingerprint(
+    definingClass = "Landroidx/compose/runtime/",
+    name = "toString",
+    returnType = STRING,
+    strings = listOf("MutableIntState(value="),
+)
