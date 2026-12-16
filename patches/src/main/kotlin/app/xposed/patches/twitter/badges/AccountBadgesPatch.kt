@@ -493,21 +493,36 @@ private fun BytecodePatchContext.resolveCompose(): ComposeModel {
     } else {
         matchedIntState
     }
+    val intStateBase = MutableIntStateToStringFingerprint.matchSingle().originalClassDef
+    // Nếu lớp gốc (j5) không có constructor do R8 tách lớp con, tìm lớp con kế thừa nó
+    val intState = if (intStateBase.methods.any { it.name == "<init>" }) {
+        intStateBase
+    } else {
+        var subClass: ClassDef? = null
+        classDefForEach { classDef ->
+            if (classDef.superclass == intStateBase.type && classDef.methods.any { it.name == "<init>" }) {
+                subClass = classDef
+            }
+        }
+        subClass ?: throw PatchException("${intStateBase.type} and its subclasses have no constructor")
+    }
+
     val intStateInit = intState.methods.firstOrNull {
         it.name == "<init>" && (it.types == listOf("I") || it.types == listOf("Ljava/lang/Integer;") || it.types == listOf("Ljava/lang/Object;"))
     } ?: intState.methods.filter { it.name == "<init>" }.minByOrNull { it.parameterTypes.size }
         ?: throw PatchException("${intState.type} has no constructor")
-    val intStateGet = intState.methods.firstOrNull {
+    val intStateGet = intStateBase.methods.firstOrNull {
         !it.isStatic && it.parameterTypes.isEmpty() && (it.returnType == "I" || it.returnType == "Ljava/lang/Integer;")
-    } ?: throw PatchException("${intState.type} has no int getter")
-    val intStateSet = intState.methods.firstOrNull {
+    } ?: throw PatchException("${intStateBase.type} has no int getter")
+    val intStateSet = intStateBase.methods.firstOrNull {
         !it.isStatic && it.returnType == "V" && (it.types == listOf("I") || it.types == listOf("Ljava/lang/Object;"))
-    } ?: throw PatchException("${intState.type} has no int setter")
+    } ?: throw PatchException("${intStateBase.type} has no int setter")
 
     requirePublic(
         emptyModifier, size, clickable, withContent!!, drawScope, content, canvasDrawScopeField, drawParamsField,
-        canvasField, sizeField, androidCanvas.type, androidCanvasField, intState.type, intStateInit, intStateGet, intStateSet,
+        canvasField, sizeField, androidCanvas.type, androidCanvasField, intStateBase.type, intState.type, intStateInit, intStateGet, intStateSet,
     )
+
     return ComposeModel(
         emptyModifier = emptyModifier,
         size = size,
