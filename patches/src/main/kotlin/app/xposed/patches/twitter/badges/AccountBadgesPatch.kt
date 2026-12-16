@@ -382,26 +382,37 @@ internal fun BytecodePatchContext.instanceField(classType: String, what: String,
 
 /** Code we add runs in other classes, so everything it touches must be public. */
 internal fun BytecodePatchContext.requirePublic(vararg members: Any) {
+    fun makePublic(flags: Int): Int =
+        (flags and (AccessFlags.PRIVATE.value or AccessFlags.PROTECTED.value).inv()) or AccessFlags.PUBLIC.value
+
     fun requireClass(type: String) {
         if (!type.startsWith("L")) return
-        val classDef = classDefByOrNull(type) ?: return
-        if (!AccessFlags.PUBLIC.isSet(classDef.accessFlags)) throw PatchException("$type is not public")
+        if (classDefByOrNull(type) == null) return
+        val mutableClass = mutableClassDefBy(type)
+        if (!AccessFlags.PUBLIC.isSet(mutableClass.accessFlags)) {
+            mutableClass.accessFlags = makePublic(mutableClass.accessFlags)
+        }
     }
+
     members.forEach { member ->
         when (member) {
             is String -> requireClass(member)
             is FieldReference -> {
                 requireClass(member.definingClass)
-                val field = classDefBy(member.definingClass).fields.first { it.name == member.name && it.type == member.type }
-                if (!AccessFlags.PUBLIC.isSet(field.accessFlags)) throw PatchException("${member.descriptor} is not public")
+                val field = mutableClassDefBy(member.definingClass).fields.first { it.name == member.name && it.type == member.type }
+                if (!AccessFlags.PUBLIC.isSet(field.accessFlags)) {
+                    field.accessFlags = makePublic(field.accessFlags)
+                }
             }
 
             is MethodReference -> {
                 requireClass(member.definingClass)
-                val method = classDefBy(member.definingClass).methods.firstOrNull {
+                val method = mutableClassDefBy(member.definingClass).methods.firstOrNull {
                     it.name == member.name && it.types == member.parameterTypes.map(CharSequence::toString) && it.returnType == member.returnType
                 } ?: throw PatchException("${member.descriptor} not found")
-                if (!AccessFlags.PUBLIC.isSet(method.accessFlags)) throw PatchException("${member.descriptor} is not public")
+                if (!AccessFlags.PUBLIC.isSet(method.accessFlags)) {
+                    method.accessFlags = makePublic(method.accessFlags)
+                }
             }
         }
     }
