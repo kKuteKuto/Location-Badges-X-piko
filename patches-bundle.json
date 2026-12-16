@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-16T22:00:03",
-  "description": "## [1.1.3](https://github.com/kKuteKuto/Location-Badges-X-piko/compare/v1.1.2...v1.1.3) (2026-12-16)\n\n### 🐛 Bug Fixes\n\n* codes for run from Mop ([62a3bc9](https://github.com/kKuteKuto/Location-Badges-X-piko/commit/62a3bc9474819bf50ed1e502442b8489fcc612cd))",
-  "download_url": "https://github.com/kKuteKuto/Location-Badges-X-piko/releases/download/v1.1.3/patches-1.1.3.mpp",
+  "created_at": "2026-12-16T22:30:07",
+  "description": "## [1.1.4](https://github.com/kKuteKuto/Location-Badges-X-piko/compare/v1.1.3...v1.1.4) (2026-12-16)\n\n### 🐛 Bug Fixes\n\n* account badge patch ([9f2c171](https://github.com/kKuteKuto/Location-Badges-X-piko/commit/9f2c171c7f95f1fbe2de13e2a1646ed92cd4800d))\n* escape newline in string literal ([b91e44e](https://github.com/kKuteKuto/Location-Badges-X-piko/commit/b91e44eab96b5f8e4405567259f45ba226728fa6))",
+  "download_url": "https://github.com/kKuteKuto/Location-Badges-X-piko/releases/download/v1.1.4/patches-1.1.4.mpp",
   "signature_download_url": "",
-  "version": "1.1.3"
+  "version": "1.1.4"
 }

@@ -1,3 +1,10 @@
+## [1.1.4](https://github.com/kKuteKuto/Location-Badges-X-piko/compare/v1.1.3...v1.1.4) (2026-12-16)
+
+### 🐛 Bug Fixes
+
+* account badge patch ([9f2c171](https://github.com/kKuteKuto/Location-Badges-X-piko/commit/9f2c171c7f95f1fbe2de13e2a1646ed92cd4800d))
+* escape newline in string literal ([b91e44e](https://github.com/kKuteKuto/Location-Badges-X-piko/commit/b91e44eab96b5f8e4405567259f45ba226728fa6))
+
 ## [1.1.3](https://github.com/kKuteKuto/Location-Badges-X-piko/compare/v1.1.2...v1.1.3) (2026-12-16)
 
 ### 🐛 Bug Fixes
