@@ -62,6 +62,8 @@ private class ComposeModel(
     val sizeField: FieldReference,
     val androidCanvasField: FieldReference,
     val intState: String,
+    val intStateGet: Method,
+    val intStateSet: Method,
 )
 
 /** X's name row and the Affiliate badge composable inside it. */
@@ -218,7 +220,7 @@ val accountBadgesPatch = bytecodePatch(
             returnType = "V",
             custom = { method, classDef ->
                 val types = method.types
-                classDef.type != rowType && types.size > 2 && types[0] == "Lkotlin/time/Instant;" &&
+                classDef.type != rowType && types.size > 2 && types[0].endsWith("Instant;") &&
                     types[1] == user.type && COMPOSER in types &&
                     method.instructionList.any { it.methodRef?.definingClass == rowType }
             },
@@ -250,7 +252,7 @@ val accountBadgesPatch = bytecodePatch(
             returnType = "V",
             custom = { method, _ ->
                 val types = method.types
-                types.windowed(3).any { it == listOf(user.type, "Lkotlin/time/Instant;", STRING) } &&
+                types.windowed(3).any { it[0] == user.type && it[1].endsWith("Instant;") && it[2] == STRING } &&
                     types.count { it == MODIFIER } == 1 && COMPOSER in types
             },
         ).matchAll()
@@ -491,16 +493,18 @@ private fun BytecodePatchContext.resolveCompose(): ComposeModel {
     val androidCanvasField = androidCanvas.fields.filter { !it.isStatic && it.type == "Landroid/graphics/Canvas;" }.single("AndroidCanvas.nativeCanvas")
 
     val intState = MutableIntStateToStringFingerprint.matchSingle().originalClassDef
-    val intStateMethods = listOf(
-        intState.methods.firstOrNull { it.name == "<init>" && it.types == listOf("I") },
-        intState.methods.firstOrNull { it.name == "getValue" && it.parameterTypes.isEmpty() && it.returnType == "Ljava/lang/Object;" },
-        intState.methods.firstOrNull { it.name == "setValue" && it.types == listOf("Ljava/lang/Object;") && it.returnType == "V" },
-    )
-    if (null in intStateMethods) throw PatchException("${intState.type} isn't a MutableIntState")
+    val intStateInit = intState.methods.firstOrNull { it.name == "<init>" && it.types == listOf("I") }
+        ?: throw PatchException("${intState.type} has no <init>(I)")
+    val intStateGet = intState.methods.firstOrNull {
+        !it.isStatic && it.parameterTypes.isEmpty() && (it.returnType == "I" || it.returnType == "Ljava/lang/Integer;")
+    } ?: throw PatchException("${intState.type} has no int getter")
+    val intStateSet = intState.methods.firstOrNull {
+        !it.isStatic && it.returnType == "V" && (it.types == listOf("I") || it.types == listOf("Ljava/lang/Object;"))
+    } ?: throw PatchException("${intState.type} has no int setter")
 
     requirePublic(
         emptyModifier, size, clickable, withContent!!, drawScope, content, canvasDrawScopeField, drawParamsField,
-        canvasField, sizeField, androidCanvas.type, androidCanvasField, intState.type, *intStateMethods.filterNotNull().toTypedArray(),
+        canvasField, sizeField, androidCanvas.type, androidCanvasField, intState.type, intStateInit, intStateGet, intStateSet,
     )
     return ComposeModel(
         emptyModifier = emptyModifier,
@@ -515,6 +519,8 @@ private fun BytecodePatchContext.resolveCompose(): ComposeModel {
         sizeField = sizeField,
         androidCanvasField = androidCanvasField,
         intState = intState.type,
+        intStateGet = intStateGet,
+        intStateSet = intStateSet,
     )
 }
 
@@ -731,27 +737,46 @@ private fun BytecodePatchContext.writeBridge(compose: ComposeModel, badges: Badg
         return-object v0
         """,
     )
+    val getBoxed = compose.intStateGet.returnType == "Ljava/lang/Integer;"
     stub(
         "readIntState", 1,
-        """
-        check-cast p0, ${compose.intState}
-        invoke-virtual { p0 }, ${compose.intState}->getValue()Ljava/lang/Object;
-        move-result-object v0
-        check-cast v0, Ljava/lang/Integer;
-        invoke-virtual { v0 }, Ljava/lang/Integer;->intValue()I
-        move-result v0
-        return v0
-        """,
+        if (getBoxed) {
+            """
+            check-cast p0, ${compose.intState}
+            invoke-virtual { p0 }, ${compose.intStateGet.descriptor}
+            move-result-object v0
+            check-cast v0, Ljava/lang/Integer;
+            invoke-virtual { v0 }, Ljava/lang/Integer;->intValue()I
+            move-result v0
+            return v0
+            """
+        } else {
+            """
+            check-cast p0, ${compose.intState}
+            invoke-virtual { p0 }, ${compose.intStateGet.descriptor}
+            move-result v0
+            return v0
+            """
+        },
     )
+    val setBoxed = compose.intStateSet.types == listOf("Ljava/lang/Object;")
     stub(
         "writeIntState", 1,
-        """
-        check-cast p0, ${compose.intState}
-        invoke-static { p1 }, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
-        move-result-object v0
-        invoke-virtual { p0, v0 }, ${compose.intState}->setValue(Ljava/lang/Object;)V
-        return-void
-        """,
+        if (setBoxed) {
+            """
+            check-cast p0, ${compose.intState}
+            invoke-static { p1 }, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
+            move-result-object v0
+            invoke-virtual { p0, v0 }, ${compose.intStateSet.descriptor}
+            return-void
+            """
+        } else {
+            """
+            check-cast p0, ${compose.intState}
+            invoke-virtual { p0, p1 }, ${compose.intStateSet.descriptor}
+            return-void
+            """
+        },
     )
     stub(
         "immutableList", 1,
