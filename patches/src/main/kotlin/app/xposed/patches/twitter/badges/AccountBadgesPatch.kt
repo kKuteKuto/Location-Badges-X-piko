@@ -476,7 +476,23 @@ private fun BytecodePatchContext.resolveCompose(): ComposeModel {
     val androidCanvas = androidCanvases.single("AndroidCanvas")
     val androidCanvasField = androidCanvas.fields.filter { !it.isStatic && it.type == "Landroid/graphics/Canvas;" }.single("AndroidCanvas.nativeCanvas")
 
-    val intState = MutableIntStateToStringFingerprint.matchSingle().originalClassDef
+        val matchedIntState = MutableIntStateToStringFingerprint.matchSingle().originalClassDef
+    val intState = if (AccessFlags.INTERFACE.isSet(matchedIntState.accessFlags)) {
+        var impl: ClassDef? = null
+        classDefForEach { c ->
+            if (impl == null &&
+                c.type.startsWith("Landroidx/compose/runtime/") &&
+                !AccessFlags.INTERFACE.isSet(c.accessFlags) &&
+                matchedIntState.type in c.interfaces &&
+                c.methods.any { it.name == "<init>" }
+            ) {
+                impl = c
+            }
+        }
+        impl ?: throw PatchException("No implementation found for interface ${matchedIntState.type}")
+    } else {
+        matchedIntState
+    }
     val intStateInit = intState.methods.firstOrNull {
         it.name == "<init>" && (it.types == listOf("I") || it.types == listOf("Ljava/lang/Integer;") || it.types == listOf("Ljava/lang/Object;"))
     } ?: intState.methods.filter { it.name == "<init>" }.minByOrNull { it.parameterTypes.size }
