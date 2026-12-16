@@ -1,3 +1,11 @@
+## [1.1.6](https://github.com/kKuteKuto/Location-Badges-X-piko/compare/v1.1.5...v1.1.6) (2026-12-16)
+
+### 🐛 Bug Fixes
+
+* Duplicate codes ([1d5fe00](https://github.com/kKuteKuto/Location-Badges-X-piko/commit/1d5fe002608f6ad43e23e47d65349bb064da5aa6))
+* fp j5 ([a48bd9c](https://github.com/kKuteKuto/Location-Badges-X-piko/commit/a48bd9cd6704c0a775d18f16991510f3f4c5bd9d))
+* v116 ([eba4d87](https://github.com/kKuteKuto/Location-Badges-X-piko/commit/eba4d878649568c125293617c68230513671f05d))
+
 ## [1.1.5](https://github.com/kKuteKuto/Location-Badges-X-piko/compare/v1.1.4...v1.1.5) (2026-12-16)
 
 ### 🐛 Bug Fixes
