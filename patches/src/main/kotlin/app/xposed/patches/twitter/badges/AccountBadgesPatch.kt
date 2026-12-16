@@ -493,7 +493,7 @@ private fun BytecodePatchContext.resolveCompose(): ComposeModel {
     } else {
         matchedIntState
     }
-    val intStateBase = MutableIntStateToStringFingerprint.matchSingle().originalClassDef
+   // val intStateBase = MutableIntStateToStringFingerprint.matchSingle().originalClassDef
     // Nếu lớp gốc (j5) không có constructor do R8 tách lớp con, tìm lớp con kế thừa nó
     val intState = if (intStateBase.methods.any { it.name == "<init>" }) {
         intStateBase
