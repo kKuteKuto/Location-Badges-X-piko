@@ -219,7 +219,7 @@ internal object EmptyModifierToStringFingerprint : Fingerprint(
 
 /**
  * Modifier.size(width, height), which is SizeElement(minWidth = width, minHeight = height,
- * maxWidth = width, maxHeight = height, enforceIncoming = true). requiredSize passes false.
+ * maxWidth = width, maxHeight = height, enforceIncoming = true, ...).
  */
 internal object SizeModifierFingerprint : Fingerprint(
     definingClass = "Landroidx/compose/foundation/layout/",
@@ -232,17 +232,17 @@ internal object SizeModifierFingerprint : Fingerprint(
         val height = setOf(Abstract.Parameter(2))
         val calls = flow.instructions.indices.filter { i ->
             flow.instructions[i].methodRef?.let {
-                it.name == "<init>" && it.parameterTypes.map(CharSequence::toString) == listOf("F", "F", "F", "F", "Z")
+                val types = it.parameterTypes.map(CharSequence::toString)
+                it.name == "<init>" && types.size in 5..6 &&
+                    types.take(5) == listOf("F", "F", "F", "F", "Z")
             } == true
         }
-        calls.size == 1 && flow.argumentsAt(calls[0]) == listOf(width, height, width, height, setOf(Abstract.Literal(1)))
+        calls.size == 1 && flow.argumentsAt(calls[0]).take(5) == listOf(width, height, width, height, setOf(Abstract.Literal(1)))
     },
 )
 
 /**
- * Modifier.clickable with default arguments: (modifier, enabled, onClickLabel, role,
- * interactionSource, onClick, defaults mask). It builds ClickableElement(interactionSource,
- * indicationNodeFactory, useLocalIndication, enabled, onClickLabel, role, onClick).
+ * Modifier.clickable with default arguments.
  */
 internal object ClickableModifierFingerprint : Fingerprint(
     definingClass = "Landroidx/compose/foundation/",
@@ -253,15 +253,9 @@ internal object ClickableModifierFingerprint : Fingerprint(
         method.instructionList.any { instruction ->
             (instruction.opcode == Opcode.INVOKE_DIRECT || instruction.opcode == Opcode.INVOKE_DIRECT_RANGE) && instruction.methodRef!!.let {
                 val types = it.parameterTypes.map(CharSequence::toString)
-                it.name == "<init>" && types.size == 7 && types[2] == "Z" && types[3] == "Z" &&
-                    types[4] == STRING && types[6] == FUNCTION0
+                it.name == "<init>" && types.size in 6..7 &&
+                    types.contains(STRING) && types.last() == FUNCTION0
             }
         }
     },
-)
-
-/** ParcelableSnapshotMutableIntState. */
-internal object MutableIntStateToStringFingerprint : Fingerprint(
-    name = "toString",
-    strings = listOf("MutableIntState(value="),
 )
