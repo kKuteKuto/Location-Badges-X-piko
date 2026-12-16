@@ -1,3 +1,9 @@
+## [1.1.5](https://github.com/kKuteKuto/Location-Badges-X-piko/compare/v1.1.4...v1.1.5) (2026-12-16)
+
+### 🐛 Bug Fixes
+
+* Refactor intState handling ([4730035](https://github.com/kKuteKuto/Location-Badges-X-piko/commit/4730035970441e3b168f50e717502b4e61646331))
+
 ## [1.1.4](https://github.com/kKuteKuto/Location-Badges-X-piko/compare/v1.1.3...v1.1.4) (2026-12-16)
 
 ### 🐛 Bug Fixes
