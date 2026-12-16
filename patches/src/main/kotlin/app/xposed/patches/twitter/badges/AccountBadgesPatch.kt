@@ -62,6 +62,7 @@ private class ComposeModel(
     val sizeField: FieldReference,
     val androidCanvasField: FieldReference,
     val intState: String,
+    val intStateInit: Method,
     val intStateGet: Method,
     val intStateSet: Method,
 )
@@ -320,13 +321,6 @@ val accountBadgesPatch = bytecodePatch(
     }
 }
 
-/**
- * Asks the extension about a post or quote. [load] puts the author in v0 and the
- * AvailablePost, or null for a quote, in v1. Hooks.onPost also gets the modifier, the
- * composer, the row's PaddingValues if it has one, and whether this is the opened post. It
- * returns Hooks.HIDE to show nothing (or the notice it drew instead), or the modifier to use,
- * which carries the highlight if it isn't the original one.
- */
 private fun MutableMethod.hookFilteredComposable(original: Method, load: String, focal: Boolean = false) {
     val types = original.types
     val modifierIndex = types.indexOf(MODIFIER)
@@ -355,12 +349,6 @@ private fun MutableMethod.hookFilteredComposable(original: Method, load: String,
     )
 }
 
-/**
- * Adds [compute] at the start of a composable. It leaves the new value of parameter [index] in
- * v0, or jumps to :xposed_original to keep the argument. The new value is stored, and the
- * parameter's `$changed` and `$default` bits are cleared so the composable compares it with
- * the last value instead of skipping or using its default. [original] is the unpatched method.
- */
 private fun MutableMethod.replaceComposableArgument(original: Method, index: Int, compute: String, locals: Int = 3) {
     requireLocals(maxOf(locals, 3))
     val parameter = original.composableParameter(index)
@@ -436,8 +424,6 @@ private fun BytecodePatchContext.resolveCompose(): ComposeModel {
     val size = SizeModifierFingerprint.matchSingle().originalMethod
     val clickable = ClickableModifierFingerprint.matchSingle().originalMethod
 
-    // drawBehind, drawWithContent and drawWithCache each wrap their lambda in an element whose
-    // node draws with it. Told apart by what the node does around the lambda.
     var withContent: Method? = null
     var withContentScope: String? = null
     var drawContent: MethodReference? = null
@@ -469,7 +455,6 @@ private fun BytecodePatchContext.resolveCompose(): ComposeModel {
     val content = drawContent ?: throw PatchException("ContentDrawScope.drawContent not found")
     if (content.definingClass != drawScope) throw PatchException("drawBehind and drawWithContent use different scopes")
 
-    // LayoutNodeDrawScope -> CanvasDrawScope -> DrawParams(density, layoutDirection, canvas, size).
     val drawParams = DrawParamsToStringFingerprint.matchSingle()
     val drawParamsType = drawParams.originalClassDef.type
     val drawParamsFields = toStringFields(drawParams.originalMethod)
@@ -480,7 +465,6 @@ private fun BytecodePatchContext.resolveCompose(): ComposeModel {
     }
     val drawParamsField = instanceField(canvasDrawScopeField.type, "DrawParams field") { it.type == drawParamsType }
 
-    // AndroidCanvas: the Canvas implementation backed by an android.graphics.Canvas.
     val androidCanvases = mutableListOf<ClassDef>()
     classDefForEach { classDef ->
         if (classDef.type.startsWith("Landroidx/compose/ui/graphics/") && canvasField.type in classDef.interfaces &&
@@ -493,8 +477,10 @@ private fun BytecodePatchContext.resolveCompose(): ComposeModel {
     val androidCanvasField = androidCanvas.fields.filter { !it.isStatic && it.type == "Landroid/graphics/Canvas;" }.single("AndroidCanvas.nativeCanvas")
 
     val intState = MutableIntStateToStringFingerprint.matchSingle().originalClassDef
-    val intStateInit = intState.methods.firstOrNull { it.name == "<init>" && it.types == listOf("I") }
-        ?: throw PatchException("${intState.type} has no <init>(I)")
+    val intStateInit = intState.methods.firstOrNull {
+        it.name == "<init>" && (it.types == listOf("I") || it.types == listOf("Ljava/lang/Integer;") || it.types == listOf("Ljava/lang/Object;"))
+    } ?: intState.methods.filter { it.name == "<init>" }.minByOrNull { it.parameterTypes.size }
+        ?: throw PatchException("${intState.type} has no constructor")
     val intStateGet = intState.methods.firstOrNull {
         !it.isStatic && it.parameterTypes.isEmpty() && (it.returnType == "I" || it.returnType == "Ljava/lang/Integer;")
     } ?: throw PatchException("${intState.type} has no int getter")
@@ -519,6 +505,7 @@ private fun BytecodePatchContext.resolveCompose(): ComposeModel {
         sizeField = sizeField,
         androidCanvasField = androidCanvasField,
         intState = intState.type,
+        intStateInit = intStateInit,
         intStateGet = intStateGet,
         intStateSet = intStateSet,
     )
@@ -534,7 +521,6 @@ private fun BytecodePatchContext.resolveBadges(): BadgeModel {
         it.name == "<init>" && it.types.size == 3 && it.types[0] == STRING && it.types[1] == STRING && it.types[2].startsWith("L")
     }.single("Affiliate(contentDescription, badgeImageUrl, onClickOpenUrl)")
 
-    // Affiliate badge composable: (item, bitmap from the row's map or null, modifier, size, composer, changed).
     val composable = Fingerprint(
         isStatic = true,
         returnType = "V",
@@ -559,7 +545,6 @@ private fun BytecodePatchContext.resolveBadges(): BadgeModel {
         }
         .distinctBy { it.descriptor }.single("Image(painter, contentDescription, modifier, ...) composable")
 
-    // The badge row draws each item; the name row lays out name, badges and handle.
     val rowClass = composable.originalClassDef
     val badgeRow = rowClass.methods.filter { method ->
         method.isStatic && method.instructionList.any { it.methodRef?.descriptor == composableMethod.descriptor } &&
@@ -568,10 +553,6 @@ private fun BytecodePatchContext.resolveBadges(): BadgeModel {
     val listType = badgeRow.types.filter { type ->
         type.startsWith("L") && classDefByOrNull(type)?.interfaces?.contains("Ljava/util/List;") == true
     }.single("badge list parameter of ${badgeRow.name}")
-    // Name rows lay out (name, ..., badges, ..., "@handle", ...): the post and user row, and
-    // the reply header's row, which also shows the time. Some show no handle, such as the
-    // profile header and the chat header. They are in the row class's package; X 12.50 moved
-    // the post and user row into a class of its own there.
     fun handleIndex(types: List<String>) = types.indices.firstOrNull { it > 0 && types[it] == STRING }
     val rowPackage = rowClass.type.substringBeforeLast('/')
     val nameRows = Fingerprint(
@@ -592,8 +573,6 @@ private fun BytecodePatchContext.resolveBadges(): BadgeModel {
         custom = { method, _ -> method.instructionList.any { it.opcode == Opcode.INSTANCE_OF && it.typeRef == listType } },
     ).matchSingle().originalMethod
 
-    // kotlinx.collections.immutable's small vector: the list type built from an array, whose
-    // empty instance is shared.
     val vectors = mutableListOf<MethodReference>()
     classDefForEach { classDef ->
         if (listType !in classDef.interfaces || classDef.fields.none { it.isStatic && it.type == classDef.type }) return@classDefForEach
@@ -630,7 +609,6 @@ private fun BytecodePatchContext.writeBridge(compose: ComposeModel, badges: Badg
         return-object v0
         """,
     )
-    // enabled, no label, role or interaction source, so the theme's ripple is used.
     stub(
         "clickable", 7,
         """
@@ -705,9 +683,6 @@ private fun BytecodePatchContext.writeBridge(compose: ComposeModel, badges: Badg
         return-object v1
         """,
     )
-    // Image(painter, contentDescription, modifier, alignment, contentScale, alpha, colorFilter,
-    // composer, changed, default). The default mask selects the defaults for parameters 3 to 6,
-    // so the bitmap is centred and scaled to fit.
     val painter = badges.image.parameterTypes[0]
     stub(
         "image", 10,
@@ -729,14 +704,51 @@ private fun BytecodePatchContext.writeBridge(compose: ComposeModel, badges: Badg
         return-void
         """,
     )
-    stub(
-        "intState", 1,
+    val initTypes = compose.intStateInit.types
+    val initCall = when {
+        initTypes == listOf("I") -> """
+            new-instance v0, ${compose.intState}
+            invoke-direct { v0, p0 }, ${compose.intStateInit.descriptor}
+            return-object v0
         """
-        new-instance v0, ${compose.intState}
-        invoke-direct { v0, p0 }, ${compose.intState}-><init>(I)V
-        return-object v0
-        """,
-    )
+        initTypes == listOf("Ljava/lang/Integer;") || initTypes == listOf("Ljava/lang/Object;") -> """
+            new-instance v0, ${compose.intState}
+            invoke-static { p0 }, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
+            move-result-object v1
+            invoke-direct { v0, v1 }, ${compose.intStateInit.descriptor}
+            return-object v0
+        """
+        initTypes.isEmpty() -> """
+            new-instance v0, ${compose.intState}
+            invoke-direct { v0 }, ${compose.intStateInit.descriptor}
+            return-object v0
+        """
+        else -> {
+            val args = initTypes.mapIndexed { idx, t ->
+                val reg = "v${idx + 1}"
+                when (t) {
+                    "I" -> "move $reg, p0"
+                    "J" -> "const-wide/16 $reg, 0x0"
+                    "F" -> "const/4 $reg, 0x0"
+                    "D" -> "const-wide/16 $reg, 0x0"
+                    "Z", "B", "S", "C" -> "const/4 $reg, 0x0"
+                    "Ljava/lang/Integer;", "Ljava/lang/Object;" -> "invoke-static { p0 }, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
+move-result-object $reg"
+                    else -> "const/4 $reg, 0x0"
+                }
+            }.joinToString("
+")
+            val regList = (0..initTypes.size).joinToString(", ") { "v$it" }
+            """
+            new-instance v0, ${compose.intState}
+            $args
+            invoke-direct { $regList }, ${compose.intStateInit.descriptor}
+            return-object v0
+            """
+        }
+    }
+    stub("intState", initTypes.size + 1, initCall)
+
     val getBoxed = compose.intStateGet.returnType == "Ljava/lang/Integer;"
     stub(
         "readIntState", 1,
@@ -807,7 +819,6 @@ private fun BytecodePatchContext.writeBridge(compose: ComposeModel, badges: Badg
     )
 }
 
-/** Names for XAboutApi: the repository and the fields of what it returns. */
 private fun BytecodePatchContext.writeAboutApiSpec() {
     val repository = AboutRepositoryFingerprint.matchSingle().originalClassDef.type
 
@@ -817,7 +828,6 @@ private fun BytecodePatchContext.writeAboutApiSpec() {
     val appSource = aboutFields.field("ProfileAboutMetadata", "appSource", STRING)
     val accurate = aboutFields.field("ProfileAboutMetadata", "isLocationAccurate", "Z")
     val affiliate = aboutFields.field("ProfileAboutMetadata", "affiliateData")
-    // The account sheet's history: verified since (a date, or a year X shows instead) and handle changes.
     val verifiedSince = aboutFields.field("ProfileAboutMetadata", "verifiedSince")
     val verifiedYear = aboutFields.field("ProfileAboutMetadata", "verifiedSinceOverride", "Ljava/lang/Long;")
     val idVerified = aboutFields.field("ProfileAboutMetadata", "isIdVerified", "Ljava/lang/Boolean;")
@@ -832,11 +842,9 @@ private fun BytecodePatchContext.writeAboutApiSpec() {
     val minimalFields = toStringFields(minimalUser.originalMethod)
     val id = minimalFields.field("MinimalUser", "id")
     val idValue = instanceField(id.type, "long id field of ${id.type}") { it.type == "J" }
-    // ModelBridge.instantMillis reads the Instant type of MinimalUser.createdAt.
     val createdAt = minimalFields.field("MinimalUser", "createdAt")
     if (verifiedSince.type != createdAt.type) throw PatchException("verifiedSince is ${verifiedSince.type}, not ${createdAt.type}")
 
-    // The repository's result holds exactly these two.
     val payload = toStringFields(UserWithAboutToStringFingerprint.matchSingle().originalMethod)
     payload.field("UserWithProfileAboutMetadata", "user", minimalUser.originalClassDef.type)
     payload.field("UserWithProfileAboutMetadata", "profileAboutMetadata", about.originalClassDef.type)
@@ -864,7 +872,6 @@ private fun BytecodePatchContext.writeAboutApiSpec() {
     )
 }
 
-/** Names for Engagement. X's thrift classes keep their names; this checks they still fit. */
 private fun BytecodePatchContext.writeClientEventSpec() {
     val item = "Lcom/x/thrift/clientapp/gen/Item;"
     val details = "Lcom/x/thrift/clientapp/gen/TweetDetails;"
