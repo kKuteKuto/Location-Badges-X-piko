@@ -1,3 +1,9 @@
+## [1.1.0](https://github.com/kKuteKuto/Location-Badges-X-piko/compare/v1.0.0...v1.1.0) (2026-12-16)
+
+### ✨ New Features
+
+* add empty explore page patch ([86036a7](https://github.com/kKuteKuto/Location-Badges-X-piko/commit/86036a7e056a77c66c1abb9e8de206bd10b9b4ac))
+
 ## 1.0.0 (2026-12-16)
 
 ### ⚠ BREAKING CHANGES
