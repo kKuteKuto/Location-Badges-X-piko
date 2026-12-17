@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-17T01:37:28",
-  "description": "## [1.1.10](https://github.com/kKuteKuto/Location-Badges-X-piko/compare/v1.1.9...v1.1.10) (2026-12-17)\n\n### 🐛 Bug Fixes\n\n* About and User ([ea151ad](https://github.com/kKuteKuto/Location-Badges-X-piko/commit/ea151ad8c5fd54ff7e543dacca8c7db39c8bb644))",
-  "download_url": "https://github.com/kKuteKuto/Location-Badges-X-piko/releases/download/v1.1.10/patches-1.1.10.mpp",
+  "created_at": "2026-12-17T01:54:20",
+  "description": "## [1.1.11](https://github.com/kKuteKuto/Location-Badges-X-piko/compare/v1.1.10...v1.1.11) (2026-12-17)\n\n### 🐛 Bug Fixes\n\n* 2fp ([cc5f1c5](https://github.com/kKuteKuto/Location-Badges-X-piko/commit/cc5f1c5959dc6ce4ec71f42a2701996a01041448))",
+  "download_url": "https://github.com/kKuteKuto/Location-Badges-X-piko/releases/download/v1.1.11/patches-1.1.11.mpp",
   "signature_download_url": "",
-  "version": "1.1.10"
+  "version": "1.1.11"
 }
