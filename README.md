@@ -109,7 +109,7 @@ image server. "Open in X" opens X's own composer and posts nothing by itself.
 ## Patches
 
 <!-- PATCHES_START EXPANDED -->
-> **[v1.1.8](https://github.com/kKuteKuto/Location-Badges-X-piko/releases/tag/v1.1.8)**&nbsp;&nbsp;•&nbsp;&nbsp;`main`&nbsp;&nbsp;•&nbsp;&nbsp;2 patches total
+> **[v1.1.9](https://github.com/kKuteKuto/Location-Badges-X-piko/releases/tag/v1.1.9)**&nbsp;&nbsp;•&nbsp;&nbsp;`main`&nbsp;&nbsp;•&nbsp;&nbsp;2 patches total
 <details open>
 <summary>📦 NewX&nbsp;&nbsp;•&nbsp;&nbsp;2 patches</summary>
 <br>

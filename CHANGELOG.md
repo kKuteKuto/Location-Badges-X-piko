@@ -1,3 +1,9 @@
+## [1.1.9](https://github.com/kKuteKuto/Location-Badges-X-piko/compare/v1.1.8...v1.1.9) (2026-12-17)
+
+### 🐛 Bug Fixes
+
+* AsyncImage ([42e65f4](https://github.com/kKuteKuto/Location-Badges-X-piko/commit/42e65f4f2a3b033a8842c65d4c140c0b11ed6f90))
+
 ## [1.1.8](https://github.com/kKuteKuto/Location-Badges-X-piko/compare/v1.1.7...v1.1.8) (2026-12-17)
 
 ### 🐛 Bug Fixes
