@@ -116,7 +116,7 @@ val accountBadgesPatch = bytecodePatch(
         )
 
         // Every GraphQL client X creates is handed over; the latest is used.
-        GraphqlApiFingerprint.matchSingle().classDef.methods.filter { it.name == "<init>" }.forEach { constructor ->
+        GraphqlApiFingerprint.matchAll().first().classDef.methods.filter { it.name == "<init>" }.forEach { constructor ->
             constructor.instructions
                 .mapIndexedNotNull { i, instruction -> i.takeIf { instruction.opcode == Opcode.RETURN_VOID } }
                 .reversed()
