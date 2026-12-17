@@ -1,3 +1,9 @@
+## [1.1.13](https://github.com/kKuteKuto/Location-Badges-X-piko/compare/v1.1.12...v1.1.13) (2026-12-17)
+
+### 🐛 Bug Fixes
+
+* delete telog ([c7f7065](https://github.com/kKuteKuto/Location-Badges-X-piko/commit/c7f7065a7911d6536e857a14c51c9fea97948cca))
+
 ## [1.1.12](https://github.com/kKuteKuto/Location-Badges-X-piko/compare/v1.1.11...v1.1.12) (2026-12-17)
 
 ### 🐛 Bug Fixes
