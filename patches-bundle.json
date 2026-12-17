@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-17T00:16:43",
-  "description": "## [1.1.7](https://github.com/kKuteKuto/Location-Badges-X-piko/compare/v1.1.6...v1.1.7) (2026-12-17)\n\n### 🐛 Bug Fixes\n\n* add lost codes ([f2faa93](https://github.com/kKuteKuto/Location-Badges-X-piko/commit/f2faa93af5bbdebc821a2880673dc1474fdaa02a))\n* badge resolution to use matchall ([b85bca6](https://github.com/kKuteKuto/Location-Badges-X-piko/commit/b85bca60b541405e6b44a83b48a56aa9b6bfa597))\n* small error ([8dd3f1d](https://github.com/kKuteKuto/Location-Badges-X-piko/commit/8dd3f1df0ceea16c9b4f0744ce58bf447e03663f))",
-  "download_url": "https://github.com/kKuteKuto/Location-Badges-X-piko/releases/download/v1.1.7/patches-1.1.7.mpp",
+  "created_at": "2026-12-17T01:10:10",
+  "description": "## [1.1.8](https://github.com/kKuteKuto/Location-Badges-X-piko/compare/v1.1.7...v1.1.8) (2026-12-17)\n\n### 🐛 Bug Fixes\n\n* for AndroidX compatibility ([26cdd24](https://github.com/kKuteKuto/Location-Badges-X-piko/commit/26cdd24787083aca668fad8e4e2b88250cbd4769))",
+  "download_url": "https://github.com/kKuteKuto/Location-Badges-X-piko/releases/download/v1.1.8/patches-1.1.8.mpp",
   "signature_download_url": "",
-  "version": "1.1.7"
+  "version": "1.1.8"
 }

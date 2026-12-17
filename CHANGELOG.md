@@ -1,3 +1,9 @@
+## [1.1.8](https://github.com/kKuteKuto/Location-Badges-X-piko/compare/v1.1.7...v1.1.8) (2026-12-17)
+
+### 🐛 Bug Fixes
+
+* for AndroidX compatibility ([26cdd24](https://github.com/kKuteKuto/Location-Badges-X-piko/commit/26cdd24787083aca668fad8e4e2b88250cbd4769))
+
 ## [1.1.7](https://github.com/kKuteKuto/Location-Badges-X-piko/compare/v1.1.6...v1.1.7) (2026-12-17)
 
 ### 🐛 Bug Fixes
