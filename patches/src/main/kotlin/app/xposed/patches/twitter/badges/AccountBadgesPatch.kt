@@ -575,13 +575,14 @@ private fun BytecodePatchContext.resolveBadges(): BadgeModel {
 
     // Tìm hàm Image(Painter, contentDescription, Modifier, Alignment, ContentScale, float, ColorFilter, Composer, int, int)
     val painterType = bitmapPainter.parameterTypes[0].let { bitmapPainter.definingClass }
+        // Dùng thẳng hàm Coil3 AsyncImage (Lcoil3/compose/w;->b) đã xác nhận có trong X 12.7.1
     val image = Fingerprint(
         isStatic = true,
         returnType = "V",
         custom = { method, classDef ->
             val t = method.types
-            classDef.type.startsWith("Landroidx/compose/foundation/") &&
-                t.size == 10 && t[0] == painterType && t[1] == STRING && t[2] == MODIFIER && t[7] == COMPOSER
+            classDef.type.startsWith("Lcoil3/compose/") &&
+                t.size == 11 && t[0] == "Ljava/lang/Object;" && t[1] == STRING && t[2] == MODIFIER && t[7] == COMPOSER
         },
     ).matchSingle().originalMethod
 
@@ -723,9 +724,9 @@ private fun BytecodePatchContext.writeBridge(compose: ComposeModel, badges: Badg
         return-object v1
         """,
     )
-    val painter = badges.image.parameterTypes[0]
+    val painter = badges.bitmapPainter.definingClass
     stub(
-        "image", 10,
+        "image", 11,
         """
         move-object v0, p0
         check-cast v0, $painter
@@ -739,8 +740,9 @@ private fun BytecodePatchContext.writeBridge(compose: ComposeModel, badges: Badg
         move-object v7, p3
         check-cast v7, $COMPOSER
         const/4 v8, 0x0
-        const/16 v9, 0x78
-        invoke-static/range { v0 .. v9 }, ${badges.image.descriptor}
+        const/4 v9, 0x0
+        const/16 v10, 0x7be0
+        invoke-static/range { v0 .. v10 }, ${badges.image.descriptor}
         return-void
         """,
     )
