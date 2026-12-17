@@ -125,20 +125,11 @@ val accountBadgesPatch = bytecodePatch(
                 }
         }
 
-            EventReporterFingerprint.matchAll().firstOrNull()?.method?.apply {
-            requireLocals(1)
-            addInstructionsWithLabels(
-                0,
-                """
-                move-object/16 v0, ${parameterRegister(0)}
-                invoke-static { v0 }, $HOOKS_CLASS->shouldDropEvent(Ljava/lang/Object;)Z
-                move-result v0
-                if-eqz v0, :xposed_original
-                return-void
-                """,
-                ExternalLabel("xposed_original", getInstruction(0)),
-            )
-        }
+/* Bỏ qua chặn telemetry log trên X 12.7.1
+EventReporterFingerprint.matchSingle().method.apply {
+    ...
+}
+*/
 
         // Name rows: (name, ..., badges, ..., "@handle", ...), or without a handle, as in the profile
         // header. Our item is appended to badges; rows without a handle are known by their list.
