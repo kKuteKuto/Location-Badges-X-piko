@@ -861,9 +861,12 @@ private fun BytecodePatchContext.writeBridge(compose: ComposeModel, badges: Badg
 }
 
 private fun BytecodePatchContext.writeAboutApiSpec() {
-    val repository = AboutRepositoryFingerprint.matchSingle().originalClassDef.type
+    val repository = AboutRepositoryFingerprint.matchAll().first().originalClassDef.type
 
-    val about = AboutMetadataToStringFingerprint.matchSingle()
+    val about = AboutMetadataToStringFingerprint.matchAll().firstOrNull { match ->
+        val fields = runCatching { toStringFields(match.originalMethod) }.getOrNull()
+        fields != null && "basedInCountry" in fields && "usernameChangeData" in fields
+    } ?: AboutMetadataToStringFingerprint.matchAll().first()
     val aboutFields = toStringFields(about.originalMethod)
     val basedIn = aboutFields.field("ProfileAboutMetadata", "basedInCountry", STRING)
     val appSource = aboutFields.field("ProfileAboutMetadata", "appSource", STRING)
@@ -875,18 +878,28 @@ private fun BytecodePatchContext.writeAboutApiSpec() {
     val usernameChanges = aboutFields.field("ProfileAboutMetadata", "usernameChangeData")
     val changeCount = toStringFieldsOf(usernameChanges.type).field("UsernameChangeData", "count", "I")
 
-    val affiliateData = AffiliateDataToStringFingerprint.matchSingle()
+    val affiliateData = AffiliateDataToStringFingerprint.matchAll().firstOrNull {
+        it.originalClassDef.type == affiliate.type
+    } ?: AffiliateDataToStringFingerprint.matchAll().first()
     if (affiliateData.originalClassDef.type != affiliate.type) throw PatchException("affiliateData is ${affiliate.type}")
     val username = toStringFields(affiliateData.originalMethod).field("AffiliateData", "username", STRING)
 
-    val minimalUser = MinimalUserToStringFingerprint.matchSingle()
+    val minimalUser = MinimalUserToStringFingerprint.matchAll().firstOrNull { match ->
+        val fields = runCatching { toStringFields(match.originalMethod) }.getOrNull()
+        fields != null && "id" in fields && "createdAt" in fields
+    } ?: MinimalUserToStringFingerprint.matchAll().first()
     val minimalFields = toStringFields(minimalUser.originalMethod)
     val id = minimalFields.field("MinimalUser", "id")
     val idValue = instanceField(id.type, "long id field of ${id.type}") { it.type == "J" }
     val createdAt = minimalFields.field("MinimalUser", "createdAt")
     if (verifiedSince.type != createdAt.type) throw PatchException("verifiedSince is ${verifiedSince.type}, not ${createdAt.type}")
 
-    val payload = toStringFields(UserWithAboutToStringFingerprint.matchSingle().originalMethod)
+    val payload = toStringFields(
+        (UserWithAboutToStringFingerprint.matchAll().firstOrNull { match ->
+            val fields = runCatching { toStringFields(match.originalMethod) }.getOrNull()
+            fields != null && "profileAboutMetadata" in fields
+        } ?: UserWithAboutToStringFingerprint.matchAll().first()).originalMethod
+    )
     payload.field("UserWithProfileAboutMetadata", "user", minimalUser.originalClassDef.type)
     payload.field("UserWithProfileAboutMetadata", "profileAboutMetadata", about.originalClassDef.type)
 
