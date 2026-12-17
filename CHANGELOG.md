@@ -1,3 +1,9 @@
+## [1.1.12](https://github.com/kKuteKuto/Location-Badges-X-piko/compare/v1.1.11...v1.1.12) (2026-12-17)
+
+### 🐛 Bug Fixes
+
+* last rq ([b06680d](https://github.com/kKuteKuto/Location-Badges-X-piko/commit/b06680d363c5c98fe695db7aa98bb3a70493611e))
+
 ## [1.1.11](https://github.com/kKuteKuto/Location-Badges-X-piko/compare/v1.1.10...v1.1.11) (2026-12-17)
 
 ### 🐛 Bug Fixes
