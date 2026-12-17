@@ -1,3 +1,11 @@
+## [1.1.7](https://github.com/kKuteKuto/Location-Badges-X-piko/compare/v1.1.6...v1.1.7) (2026-12-17)
+
+### 🐛 Bug Fixes
+
+* add lost codes ([f2faa93](https://github.com/kKuteKuto/Location-Badges-X-piko/commit/f2faa93af5bbdebc821a2880673dc1474fdaa02a))
+* badge resolution to use matchall ([b85bca6](https://github.com/kKuteKuto/Location-Badges-X-piko/commit/b85bca60b541405e6b44a83b48a56aa9b6bfa597))
+* small error ([8dd3f1d](https://github.com/kKuteKuto/Location-Badges-X-piko/commit/8dd3f1df0ceea16c9b4f0744ce58bf447e03663f))
+
 ## [1.1.6](https://github.com/kKuteKuto/Location-Badges-X-piko/compare/v1.1.5...v1.1.6) (2026-12-16)
 
 ### 🐛 Bug Fixes
