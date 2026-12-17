@@ -27,7 +27,7 @@ internal object ApplicationOnCreateFingerprint : Fingerprint(
 
 /** A GraphqlApiImpl method; its instances are the app's authenticated GraphQL clients. */
 internal object GraphqlApiFingerprint : Fingerprint(
-    strings = listOf("GraphqlApiImpl-unresolved-"),
+    strings = listOf("GraphqlApiImpl"),
 )
 
 /** The about-profile repository's user mapper; other mappers share the string. */
