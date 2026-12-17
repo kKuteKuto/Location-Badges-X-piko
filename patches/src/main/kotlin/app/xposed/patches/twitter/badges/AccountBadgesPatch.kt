@@ -125,7 +125,7 @@ val accountBadgesPatch = bytecodePatch(
                 }
         }
 
-        EventReporterFingerprint.matchSingle().method.apply {
+            EventReporterFingerprint.matchAll().firstOrNull()?.method?.apply {
             requireLocals(1)
             addInstructionsWithLabels(
                 0,
