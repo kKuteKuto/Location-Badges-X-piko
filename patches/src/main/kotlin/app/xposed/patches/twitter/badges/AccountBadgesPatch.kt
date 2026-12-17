@@ -534,32 +534,56 @@ private fun BytecodePatchContext.resolveBadges(): BadgeModel {
     val description = itemFields.field("Affiliate", "contentDescription", STRING)
     val url = itemFields.field("Affiliate", "badgeImageUrl", STRING)
     val itemConstructor = item.originalClassDef.methods.firstOrNull {
+        it.name == "<init>" && it.types == listOf(STRING, STRING, "Lcom/x/models/TimelineUrl;")
+    } ?: item.originalClassDef.methods.firstOrNull {
         it.name == "<init>" && it.parameterTypes.size >= 2
     } ?: throw PatchException("$itemType has no constructor")
 
+    // Bản X 12.7.1 dùng chữ ký 5 tham số: (Affiliate, Modifier, Float, Composer, Int)
     val composable = Fingerprint(
         isStatic = true,
         returnType = "V",
-        parameters = listOf(itemType, "L", MODIFIER, "F", COMPOSER, "I"),
+        parameters = listOf(itemType, MODIFIER, "F", COMPOSER, "I"),
     ).matchSingle()
     val composableMethod = composable.originalMethod
-    val imageBitmap = composableMethod.types[1]
-    if (classDefBy(imageBitmap).methods.none { it.name == "<init>" && it.types == listOf("Landroid/graphics/Bitmap;") }) {
-        throw PatchException("$imageBitmap isn't AndroidImageBitmap")
-    }
-    val bitmapPainter = composableMethod.instructionList.mapNotNull { it.methodRef }
-        .filter { it.name == "<init>" && it.parameterTypes.map(CharSequence::toString) == listOf(imageBitmap) }
-        .distinctBy { it.descriptor }.single("BitmapPainter constructor")
-    val painter = classDefBy(bitmapPainter.definingClass).superclass!!
-    val image = composableMethod.instructionList
-        .filter { it.opcode == Opcode.INVOKE_STATIC || it.opcode == Opcode.INVOKE_STATIC_RANGE }
-        .mapNotNull { it.methodRef }
-        .filter {
-            val t = it.parameterTypes.map(CharSequence::toString)
-            t.size == 10 && t[0] == painter && t[1] == STRING && t[2] == MODIFIER && t[5] == "F" &&
-                t[7] == COMPOSER && t[8] == "I" && t[9] == "I"
+
+    // Tìm AndroidImageBitmap trực tiếp từ gói androidx/compose/ui/graphics
+    var foundImageBitmap: String? = null
+    classDefForEach { classDef ->
+        if (foundImageBitmap == null &&
+            classDef.type.startsWith("Landroidx/compose/ui/graphics/") &&
+            classDef.methods.any { it.name == "<init>" && it.types == listOf("Landroid/graphics/Bitmap;") }
+        ) {
+            foundImageBitmap = classDef.type
         }
-        .distinctBy { it.descriptor }.single("Image(painter, contentDescription, modifier, ...) composable")
+    }
+    val imageBitmap = foundImageBitmap ?: throw PatchException("AndroidImageBitmap not found")
+
+    // Tìm BitmapPainter trực tiếp từ gói androidx/compose/ui/graphics/painter
+    var foundBitmapPainter: Method? = null
+    classDefForEach { classDef ->
+        if (foundBitmapPainter == null &&
+            classDef.type.startsWith("Landroidx/compose/ui/graphics/painter/") &&
+            classDef.superclass == "Landroidx/compose/ui/graphics/painter/d;"
+        ) {
+            foundBitmapPainter = classDef.methods.firstOrNull {
+                it.name == "<init>" && it.parameterTypes.size == 1 && it.parameterTypes[0].startsWith("Landroidx/compose/ui/graphics/")
+            }
+        }
+    }
+    val bitmapPainter = foundBitmapPainter ?: throw PatchException("BitmapPainter constructor not found")
+
+    // Tìm hàm Image(Painter, contentDescription, Modifier, Alignment, ContentScale, float, ColorFilter, Composer, int, int)
+    val painterType = bitmapPainter.parameterTypes[0].let { bitmapPainter.definingClass }
+    val image = Fingerprint(
+        isStatic = true,
+        returnType = "V",
+        custom = { method, classDef ->
+            val t = method.types
+            classDef.type.startsWith("Landroidx/compose/foundation/") &&
+                t.size == 10 && t[0] == painterType && t[1] == STRING && t[2] == MODIFIER && t[7] == COMPOSER
+        },
+    ).matchSingle().originalMethod
 
     val rowClass = composable.originalClassDef
     val badgeRow = rowClass.methods.filter { method ->
