@@ -4,7 +4,6 @@ import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.patch.bytecodePatch
 import app.morphe.patcher.util.matchSingle
-import app.xposed.patches.twitter.Constants.COMPATIBILITY_NEW_X
 import app.xposed.patches.twitter.Constants.EXTENSION_PATH
 import app.xposed.patches.twitter.util.instructionList
 import com.android.tools.smali.dexlib2.Opcode
@@ -21,7 +20,7 @@ val emptyExplorePagePatch =
         name = "Empty explore page",
         description = "Explore page shows only the search bar (no trends, no Posts For You)",
     ) {
-        compatibleWith(COMPATIBILITY_NEW_X)
+        compatibleWith(COMPATIBILITY_X)
         extendWith(EXTENSION_PATH)
 
         execute {
