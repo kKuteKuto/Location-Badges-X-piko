@@ -533,17 +533,11 @@ private fun BytecodePatchContext.resolveBadges(): BadgeModel {
     val itemFields = toStringFields(item.originalMethod)
     val description = itemFields.field("Affiliate", "contentDescription", STRING)
     val url = itemFields.field("Affiliate", "badgeImageUrl", STRING)
+    val itemConstructor = item.originalClassDef.methods.firstOrNull {
+        it.name == "<init>" && it.parameterTypes.size >= 2
+    } ?: throw PatchException("$itemType has no constructor")
 
     val composable = Fingerprint(
-        isStatic = true,
-        returnType = "V",
-        parameters = listOf(itemType, "L", MODIFIER, "F", COMPOSER, "I"),
-    ).matchSingle()
-    val composableMethod = composable.originalMethod
-    val imageBitmap = composableMethod.types[1]
-    if (classDefBy(imageBitmap).methods.none { it.name == "<init>" && it.types == listOf("Landroid/graphics/Bitmap;") }) {
-        throw PatchException("$imageBitmap isn't AndroidImageBitmap")
-    }
     val bitmapPainter = composableMethod.instructionList.mapNotNull { it.methodRef }
         .filter { it.name == "<init>" && it.parameterTypes.map(CharSequence::toString) == listOf(imageBitmap) }
         .distinctBy { it.descriptor }.single("BitmapPainter constructor")
