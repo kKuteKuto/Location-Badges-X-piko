@@ -1,22 +1,9 @@
 # X-Posed Patches for NewX
+# EmptyExplorerpage Patches for X
 
-[Morphe](https://morphe.software) patches that bring
-[X-Posed](https://github.com/xaitax/x-account-location-device)'s account location badges and
-country filters to the Compose-based X (Twitter) Android app ("NewX"). This is a port of
-[AetherMagee/xposed-patches](https://github.com/AetherMagee/xposed-patches), which targets
-the older X 12.19.1.
+Recommend version: 12.7.1
 
-## Install
-
-Add this repository as a patch source in Morphe Manager:
-https://morphe.software/add-source?github=Sylonin/xposed-newx-patches
-
-Then patch the NewX APKM from APKMirror, version 12.50.0-prod.01 or newer. The patch refuses
-older versions. 12.50.0-prod.01 has been tested on its own and together with
-[piko](https://github.com/crimera/piko) 3.13.0-dev.1. piko now contains the NewX patches of
-the archived piko-newx. Newer versions have not been tested. The patch finds X's code by its
-structure, not by its obfuscated names, and stops with an error instead of producing a broken
-app if something doesn't match.
+Add to Morphe Manager: https://morphe.software/add-source?github=kKuteKuto/Location-Badges-X-piko
 
 ## Features
 
